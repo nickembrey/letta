@@ -80,10 +80,6 @@ class AnthropicClient(LLMClientBase):
         if llm_config.model.startswith("claude-opus-4-5") and llm_config.effort is not None:
             betas.append("effort-2025-11-24")
 
-        # Context management for Opus 4.5 to preserve thinking blocks (improves cache hits)
-        if llm_config.model.startswith("claude-opus-4-5") and llm_config.enable_reasoner:
-            betas.append("context-management-2025-06-27")
-
         # Structured outputs beta - only when strict is enabled and model supports it
         if llm_config.strict and _supports_structured_outputs(llm_config.model):
             betas.append("structured-outputs-2025-11-13")
@@ -116,10 +112,6 @@ class AnthropicClient(LLMClientBase):
         # Opus 4.5 effort parameter - to extend to other models, modify the model check
         if llm_config.model.startswith("claude-opus-4-5") and llm_config.effort is not None:
             betas.append("effort-2025-11-24")
-
-        # Context management for Opus 4.5 to preserve thinking blocks (improves cache hits)
-        if llm_config.model.startswith("claude-opus-4-5") and llm_config.enable_reasoner:
-            betas.append("context-management-2025-06-27")
 
         # Structured outputs beta - only when strict is enabled and model supports it
         if llm_config.strict and _supports_structured_outputs(llm_config.model):
@@ -281,10 +273,6 @@ class AnthropicClient(LLMClientBase):
         # Opus 4.5 effort parameter - to extend to other models, modify the model check
         if llm_config.model.startswith("claude-opus-4-5") and llm_config.effort is not None:
             betas.append("effort-2025-11-24")
-
-        # Context management for Opus 4.5 to preserve thinking blocks (improves cache hits)
-        if llm_config.model.startswith("claude-opus-4-5") and llm_config.enable_reasoner:
-            betas.append("context-management-2025-06-27")
 
         # Structured outputs beta - only when strict is enabled and model supports it
         if llm_config.strict and _supports_structured_outputs(llm_config.model):
@@ -481,18 +469,6 @@ class AnthropicClient(LLMClientBase):
         # To extend to other models, modify the model check
         if llm_config.model.startswith("claude-opus-4-5") and llm_config.effort is not None:
             data["output_config"] = {"effort": llm_config.effort}
-
-        # Context management for Opus 4.5 to preserve thinking blocks and improve cache hits
-        # See: https://docs.anthropic.com/en/docs/build-with-claude/context-editing
-        if llm_config.model.startswith("claude-opus-4-5") and llm_config.enable_reasoner:
-            data["context_management"] = {
-                "edits": [
-                    {
-                        "type": "clear_thinking_20251015",
-                        "keep": "all",  # Preserve all thinking blocks for maximum cache performance
-                    }
-                ]
-            }
 
         # Structured outputs via response_format
         # DISABLED: Commenting out structured outputs to investigate TTFT latency impact
@@ -821,9 +797,6 @@ class AnthropicClient(LLMClientBase):
                 # Add effort beta if output_config is present in count_params
                 if "output_config" in count_params:
                     betas.append("effort-2025-11-24")
-                # Add context management beta if thinking is enabled
-                if thinking_enabled:
-                    betas.append("context-management-2025-06-27")
 
             # Structured outputs beta - only for supported models
             # DISABLED: Commenting out structured outputs to investigate TTFT latency impact
